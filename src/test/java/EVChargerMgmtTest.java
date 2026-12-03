@@ -1,5 +1,3 @@
-
-
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
@@ -12,138 +10,221 @@ public class EVChargerMgmtTest {
     @Test
     public void addChargerSessionTestFunction1() {
 
-        // Step 1: Create management object
+        // Step 1: Instantiate management object
         EVChargerMgmt mgmt = new EVChargerMgmt();
 
-        // Step 2: Create charger sessions
-        ChargerSession s1 = new ChargerSession(101);
-        ChargerSession s2 = new ChargerSession(102);
-        ChargerSession s3 = new ChargerSession(103);
-        ChargerSession s4 = new ChargerSession(104);
-        ChargerSession s5 = new ChargerSession(105);
+        // Step 2: Instantiate charger sessions
+        ChargerSession s1 = new ChargerSession(501);
+        ChargerSession s2 = new ChargerSession(502);
+        ChargerSession s3 = new ChargerSession(503);
 
+        s2.setStatus(ChargerStatus.CHARGING);
+        s3.setStatus(ChargerStatus.FAULTED);
+
+        // Step 3: Record initial state counts
+        int countBefore = mgmt.getSessionCount();
+        assertEquals(0, countBefore);
+
+        // Step 4: Add sessions and assert results
         mgmt.addChargerSession(s1);
         mgmt.addChargerSession(s2);
         mgmt.addChargerSession(s3);
 
-        // Step 3: Record initial count
-        int countBefore = mgmt.getSessionCount();
-        assertEquals(3, countBefore);
-
-        // Step 4: Add sessions and test the result
-        mgmt.addChargerSession(s4);
-        mgmt.addChargerSession(s5);
-
         int countAfter = mgmt.getSessionCount();
-        assertEquals(5, countAfter);
+        int available = mgmt.countNumberOf(ChargerStatus.AVAILABLE);
+        int charging = mgmt.countNumberOf(ChargerStatus.CHARGING);
+        int faulted = mgmt.countNumberOf(ChargerStatus.FAULTED);
 
-        // display result
-        System.out.println("TEST FUNCTION 1: ");
+        assertEquals(3, countAfter);
+        assertEquals(1, available);
+        assertEquals(1, charging);
+        assertEquals(1, faulted);
+
+        // Display results
+        System.out.println("TEST FUNCTION 1:");
         System.out.println("Initial session count: " + countBefore);
-        System.out.println("Expected session count: 5");
+        System.out.println("Expected session count: 3");
         System.out.println("Actual session count: " + countAfter);
+        System.out.println("Available sessions: " + available);
+        System.out.println("Charging sessions: " + charging);
+        System.out.println("Faulted sessions: " + faulted);
         System.out.println();
     }
 
     @Test
     public void addChargerSessionTestFunction2() {
 
-        // Step 1: Create management object
+        // Step 1: Instantiate management object
         EVChargerMgmt mgmt = new EVChargerMgmt();
 
-        // Step 2: Create a charger session
-        ChargerSession s1 = new ChargerSession(201);
+        // Step 2: Instantiate charger sessions
+        ChargerSession s1 = new ChargerSession(601);
+        ChargerSession s2 = new ChargerSession(602);
+
+        s2.setStatus(ChargerStatus.CHARGING);
+
         mgmt.addChargerSession(s1);
+        mgmt.addChargerSession(s2);
 
-        // Step 3: Record initial count
+        // Step 3: Record initial state counts
         int countBefore = mgmt.getSessionCount();
-        assertEquals(1, countBefore);
+        int availableBefore =
+                mgmt.countNumberOf(ChargerStatus.AVAILABLE);
+        int chargingBefore =
+                mgmt.countNumberOf(ChargerStatus.CHARGING);
 
-        // Step 4: Try adding a null session
+        assertEquals(2, countBefore);
+        assertEquals(1, availableBefore);
+        assertEquals(1, chargingBefore);
+
+        // Step 4: Add invalid sessions and assert results
+        mgmt.addChargerSession(null);
         mgmt.addChargerSession(null);
 
         int countAfter = mgmt.getSessionCount();
-        assertEquals(1, countAfter);
+        int availableAfter =
+                mgmt.countNumberOf(ChargerStatus.AVAILABLE);
+        int chargingAfter =
+                mgmt.countNumberOf(ChargerStatus.CHARGING);
 
-        // display result
-        System.out.println("TEST FUNCTION 2: ");
+        assertEquals(countBefore, countAfter);
+        assertEquals(availableBefore, availableAfter);
+        assertEquals(chargingBefore, chargingAfter);
+
+        // Display results
+        System.out.println("TEST FUNCTION 2:");
         System.out.println("Initial session count: " + countBefore);
-        System.out.println("Expected session count: 1");
+        System.out.println("Expected session count: 2");
         System.out.println("Actual session count: " + countAfter);
+        System.out.println("Available sessions: " + availableAfter);
+        System.out.println("Charging sessions: " + chargingAfter);
         System.out.println();
     }
 
     @Test
     public void updateChargerStatusTestFunction1() {
 
-        // Step 1: Create management object
+        // Step 1: Instantiate management object
         EVChargerMgmt mgmt = new EVChargerMgmt();
 
-        // Step 2: Create charger sessions
-        ChargerSession s1 = new ChargerSession(301);
-        ChargerSession s2 = new ChargerSession(302);
-        ChargerSession s3 = new ChargerSession(303);
+        // Step 2: Instantiate charger sessions
+        ChargerSession s1 = new ChargerSession(701);
+        ChargerSession s2 = new ChargerSession(702);
+        ChargerSession s3 = new ChargerSession(703);
+
+        s2.setStatus(ChargerStatus.CHARGING);
+        s3.setStatus(ChargerStatus.CHARGING);
 
         mgmt.addChargerSession(s1);
         mgmt.addChargerSession(s2);
         mgmt.addChargerSession(s3);
 
-        // Step 3: Record initial charging count
-        int initialCharging =
+        // Step 3: Record initial state counts
+        int chargingBefore =
                 mgmt.countNumberOf(ChargerStatus.CHARGING);
-        assertEquals(0, initialCharging);
+        int faultedBefore =
+                mgmt.countNumberOf(ChargerStatus.FAULTED);
 
-        // Step 4: Update status and test the result
-        mgmt.updateChargerStatus(302, ChargerStatus.CHARGING);
+        assertEquals(2, chargingBefore);
+        assertEquals(0, faultedBefore);
 
-        int updatedCharging =
+        // Step 4: Update status and assert results
+        mgmt.updateChargerStatus(702, ChargerStatus.FAULTED);
+
+        int chargingAfter =
                 mgmt.countNumberOf(ChargerStatus.CHARGING);
-        assertEquals(1, updatedCharging);
+        int faultedAfter =
+                mgmt.countNumberOf(ChargerStatus.FAULTED);
 
-        // display result
-        System.out.println("TEST FUNCTION 3: ");
-        System.out.println("Initial charging count: " + initialCharging);
+        assertEquals(1, chargingAfter);
+        assertEquals(1, faultedAfter);
+        assertEquals(3, mgmt.getSessionCount());
+
+        // Verify individual session statuses
+        assertEquals(ChargerStatus.AVAILABLE, s1.getStatus());
+        assertEquals(ChargerStatus.FAULTED, s2.getStatus());
+        assertEquals(ChargerStatus.CHARGING, s3.getStatus());
+
+        // Display results
+        System.out.println("TEST FUNCTION 3:");
+        System.out.println("Initial charging count: " + chargingBefore);
         System.out.println("Expected charging count: 1");
-        System.out.println("Actual charging count: " + updatedCharging);
+        System.out.println("Actual charging count: " + chargingAfter);
+        System.out.println("Expected faulted count: 1");
+        System.out.println("Actual faulted count: " + faultedAfter);
+        System.out.println("Session 702 status: " + s2.getStatus());
         System.out.println();
     }
 
     @Test
     public void updateChargerStatusTestFunction2() {
 
-        // Step 1: Create management object
+        // Step 1: Instantiate management object
         EVChargerMgmt mgmt = new EVChargerMgmt();
 
-        // Step 2: Create charger sessions
-        ChargerSession s1 = new ChargerSession(401);
-        ChargerSession s2 = new ChargerSession(402);
+        // Step 2: Instantiate charger sessions
+        ChargerSession s1 = new ChargerSession(801);
+        ChargerSession s2 = new ChargerSession(802);
+        ChargerSession s3 = new ChargerSession(803);
+
+        s2.setStatus(ChargerStatus.COMPLETED);
+        s3.setStatus(ChargerStatus.SUSPENDED);
 
         mgmt.addChargerSession(s1);
         mgmt.addChargerSession(s2);
+        mgmt.addChargerSession(s3);
 
-        // Step 3: Record initial available count
+        // Step 3: Record initial state counts
+        int countBefore = mgmt.getSessionCount();
         int availableBefore =
                 mgmt.countNumberOf(ChargerStatus.AVAILABLE);
-        assertEquals(2, availableBefore);
+        int completedBefore =
+                mgmt.countNumberOf(ChargerStatus.COMPLETED);
+        int suspendedBefore =
+                mgmt.countNumberOf(ChargerStatus.SUSPENDED);
+        int offlineBefore =
+                mgmt.countNumberOf(ChargerStatus.OFFLINE);
 
-        // Step 4: Update status and test the result
-        mgmt.updateChargerStatus(401, ChargerStatus.COMPLETED);
+        assertEquals(3, countBefore);
+        assertEquals(1, availableBefore);
+        assertEquals(1, completedBefore);
+        assertEquals(1, suspendedBefore);
+        assertEquals(0, offlineBefore);
 
+        // Step 4: Update nonexistent session and assert results
+        mgmt.updateChargerStatus(999, ChargerStatus.OFFLINE);
+
+        int countAfter = mgmt.getSessionCount();
         int availableAfter =
                 mgmt.countNumberOf(ChargerStatus.AVAILABLE);
         int completedAfter =
                 mgmt.countNumberOf(ChargerStatus.COMPLETED);
+        int suspendedAfter =
+                mgmt.countNumberOf(ChargerStatus.SUSPENDED);
+        int offlineAfter =
+                mgmt.countNumberOf(ChargerStatus.OFFLINE);
 
-        assertEquals(1, availableAfter);
-        assertEquals(1, completedAfter);
+        assertEquals(countBefore, countAfter);
+        assertEquals(availableBefore, availableAfter);
+        assertEquals(completedBefore, completedAfter);
+        assertEquals(suspendedBefore, suspendedAfter);
+        assertEquals(offlineBefore, offlineAfter);
 
-        // display result
-        System.out.println("TEST FUNCTION 4: ");
-        System.out.println("Initial available count: " + availableBefore);
-        System.out.println("Expected available count: 1");
-        System.out.println("Actual available count: " + availableAfter);
-        System.out.println("Expected completed count: 1");
-        System.out.println("Actual completed count: " + completedAfter);
+        // Verify individual session statuses
+        assertEquals(ChargerStatus.AVAILABLE, s1.getStatus());
+        assertEquals(ChargerStatus.COMPLETED, s2.getStatus());
+        assertEquals(ChargerStatus.SUSPENDED, s3.getStatus());
+
+        // Display results
+        System.out.println("TEST FUNCTION 4:");
+        System.out.println("Target session ID: 999");
+        System.out.println("Initial session count: " + countBefore);
+        System.out.println("Expected session count: 3");
+        System.out.println("Actual session count: " + countAfter);
+        System.out.println("Available sessions: " + availableAfter);
+        System.out.println("Completed sessions: " + completedAfter);
+        System.out.println("Suspended sessions: " + suspendedAfter);
+        System.out.println("Offline sessions: " + offlineAfter);
         System.out.println();
     }
 }
