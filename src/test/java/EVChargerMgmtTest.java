@@ -36,6 +36,13 @@ public class EVChargerMgmtTest {
 
         int countAfter = mgmt.getSessionCount();
         assertEquals(5, countAfter);
+
+        // display result
+        System.out.println("TEST FUNCTION 1: ");
+        System.out.println("Initial session count: " + countBefore);
+        System.out.println("Expected session count: 5");
+        System.out.println("Actual session count: " + countAfter);
+        System.out.println();
     }
 
     @Test
@@ -57,6 +64,13 @@ public class EVChargerMgmtTest {
 
         int countAfter = mgmt.getSessionCount();
         assertEquals(1, countAfter);
+
+        // display result
+        System.out.println("TEST FUNCTION 2: ");
+        System.out.println("Initial session count: " + countBefore);
+        System.out.println("Expected session count: 1");
+        System.out.println("Actual session count: " + countAfter);
+        System.out.println();
     }
 
     @Test
@@ -85,6 +99,13 @@ public class EVChargerMgmtTest {
         int updatedCharging =
                 mgmt.countNumberOf(ChargerStatus.CHARGING);
         assertEquals(1, updatedCharging);
+
+        // display result
+        System.out.println("TEST FUNCTION 3: ");
+        System.out.println("Initial charging count: " + initialCharging);
+        System.out.println("Expected charging count: 1");
+        System.out.println("Actual charging count: " + updatedCharging);
+        System.out.println();
     }
 
     @Test
@@ -115,6 +136,15 @@ public class EVChargerMgmtTest {
 
         assertEquals(1, availableAfter);
         assertEquals(1, completedAfter);
+
+        // display result
+        System.out.println("TEST FUNCTION 4: ");
+        System.out.println("Initial available count: " + availableBefore);
+        System.out.println("Expected available count: 1");
+        System.out.println("Actual available count: " + availableAfter);
+        System.out.println("Expected completed count: 1");
+        System.out.println("Actual completed count: " + completedAfter);
+        System.out.println();
     }
 }
 
